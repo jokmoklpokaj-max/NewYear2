@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b1026">
+<title>С Новым годом!</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0b1026;
+        font-family: "Courier New", monospace;
+        touch-action: manipulation;
+    }
+
+    #scene {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+
+    #startButton {
+        position: fixed;
+        left: 50%;
+        bottom: 8%;
+        transform: translateX(-50%);
+        min-width: min(86vw, 420px);
+        padding: 18px 28px;
+        border: 4px solid #ffffff;
+        border-radius: 12px;
+        background: #e63946;
+        color: #ffffff;
+        font-family: "Courier New", monospace;
+        font-size: clamp(18px, 5vw, 30px);
+        font-weight: bold;
+        text-align: center;
+        cursor: pointer;
+        box-shadow: 0 0 25px rgba(230, 57, 70, 0.7);
+        animation: pulse 1.6s ease-in-out infinite;
+        z-index: 10;
+    }
+
+    #startButton:active {
+        transform: translateX(-50%) scale(0.96);
+        background: #c1121f;
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: translateX(-50%) scale(1);
+            box-shadow: 0 0 18px rgba(230, 57, 70, 0.55);
+        }
+        50% {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 0 35px rgba(230, 57, 70, 0.95);
+        }
+    }
+
+    #middleScreen,
+    #finalScreen {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: #000000;
+        color: #ffffff;
+        text-align: center;
+        z-index: 20;
+    }
+
+    #middleText {
+        font-size: clamp(100px, 32vw, 280px);
+        line-height: 1;
+    }
+
+    #finalText {
+        color: #ff2e2e;
+        font-size: clamp(48px, 17vw, 170px);
+        font-weight: bold;
+        letter-spacing: 4px;
+        text-shadow: 0 0 30px rgba(255, 46, 46, 0.8);
+    }
+</style>
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+
+<button id="startButton">Начать рабочий день</button>
+
+<div id="middleScreen">
+    <div id="middleText">🖕</div>
+</div>
+
+<div id="finalScreen">
+    <div id="finalText">УДАЧИ</div>
+</div>
+
+<script>
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const startButton = document.getElementById("startButton");
+    const middleScreen = document.getElementById("middleScreen");
+    const finalScreen = document.getElementById("finalScreen");
+
+    let W = 0;
+    let H = 0;
+    let running = true;
+
+    const snow = [];
+    const fireworks = [];
+    let fireworkTimer = 0;
+
+    function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+
+        canvas.width = W;
+        canvas.height = H;
+
+        snow.length = 0;
+
+        const snowCount = Math.min(120, Math.floor(W * H / 12000));
+
+        for (let i = 0; i < snowCount; i++) {
+            snow.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                r: 2 + Math.random() * 2.5,
+                speed: 0.6 + Math.random() * 1.6,
+                drift: (Math.random() - 0.5) * 0.4
+            });
+        }
+    }
+
+    function drawTree() {
+        const cx = W * 0.20;
+        const baseY = H * 0.90;
+        const scale = Math.min(W, H) / 650;
+
+        ctx.fillStyle = "#7a4a21";
+        ctx.fillRect(
+            cx - 18 * scale,
+            baseY,
+            36 * scale,
+            45 * scale
+        );
+
+        const layers = [
+            { width: 170, y: 0 },
+            { width: 135, y: -60 },
+            { width: 100, y: -120 },
+            { width: 65, y: -180 }
+        ];
+
+        ctx.fillStyle = "#1f8a3b";
+        ctx.strokeStyle = "#0d5c26";
+        ctx.lineWidth = 3 * scale;
+
+        for (const layer of layers) {
+            const width = layer.width * scale;
+            const y = baseY + layer.y * scale;
+
+            ctx.beginPath();
+            ctx.moveTo(cx - width / 2, y);
+            ctx.lineTo(cx + width / 2, y);
+            ctx.lineTo(cx, y - 80 * scale);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        const balls = [
+            { x: -48, y: -55, color: "#e63946" },
+            { x: 48, y: -55, color: "#ffd166" },
+            { x: 0, y: -110, color: "#e63946" },
+            { x: -32, y: -160, color: "#ffd166" },
+            { x: 32, y: -160, color: "#e63946" },
+            { x: 0, y: -205, color: "#ffd166" }
+        ];
+
+        for (const ball of balls) {
+            const x = cx + ball.x * scale;
+            const y = baseY + ball.y * scale;
+            const r = 10 * scale;
+
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = ball.color;
+            ctx.fill();
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2 * scale;
+            ctx.stroke();
+        }
+
+        const starY = baseY - 265 * scale;
+
+        ctx.fillStyle = "#ffcc4d";
+        ctx.font = `bold ${Math.max(26, 36 * scale)}px Arial`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("★", cx, starY);
+    }
+
+    function drawGift(x, y, width, height, color, ribbon) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x - width / 2, y - height, width, height);
+
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x - width / 2, y - height, width, height);
+
+        ctx.fillStyle = ribbon;
+        ctx.fillRect(x - 6, y - height, 12, height);
+        ctx.fillRect(x - width / 2, y - height / 2 - 6, width, 12);
+    }
+
+    function drawGifts() {
+        const baseY = H * 0.92;
+        const scale = Math.min(W, H) / 650;
+
+        drawGift(
+            W * 0.68,
+            baseY,
+            120 * scale,
+            90 * scale,
+            "#e63946",
+            "#ffd166"
+        );
+
+        drawGift(
+            W * 0.81,
+            baseY,
+            100 * scale,
+            75 * scale,
+            "#2a9d8f",
+            "#eaf6ff"
+        );
+
+        drawGift(
+            W * 0.91,
+            baseY,
+            90 * scale,
+            65 * scale,
+            "#8338ec",
+            "#ffcc4d"
+        );
+    }
+
+    function drawTitle() {
+        const size = Math.max(26, Math.min(W / 13, H / 12));
+
+        ctx.fillStyle = "#eaf6ff";
+        ctx.font = `bold ${size}px "Courier New", monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText(
+            "С НОВЫМ ГОДОМ!",
+            W / 2,
+            H * 0.13
+        );
+    }
+
+    function drawSnow() {
+        ctx.fillStyle = "#eaf6ff";
+
+        for (const flake of snow) {
+            flake.y += flake.speed;
+            flake.x += flake.drift;
+
+            if (flake.y > H + 10) {
+                flake.y = -10;
+                flake.x = Math.random() * W;
+            }
+
+            if (flake.x < -10) {
+                flake.x = W + 10;
+            }
+
+            if (flake.x > W + 10) {
+                flake.x = -10;
+            }
+
+            ctx.beginPath();
+            ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function createFirework() {
+        fireworks.push({
+            x: W * 0.18 + Math.random() * W * 0.64,
+            y: H * 0.18 + Math.random() * H * 0.35,
+            color: [
+                "#e63946",
+                "#ffd166",
+                "#7bdff2",
+                "#b388ff",
+                "#ff9770"
+            ][Math.floor(Math.random() * 5)],
+            step: 0
+        });
+    }
+
+    function drawFireworks() {
+        fireworkTimer++;
+
+        if (fireworkTimer % 45 === 0) {
+            createFirework();
+        }
+
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+            const firework = fireworks[i];
+            firework.step++;
+
+            const radius = firework.step * 7;
+
+            ctx.fillStyle = firework.color;
+
+            for (let angle = 0; angle < 360; angle += 45) {
+                const radians = angle * Math.PI / 180;
+
+                const x = firework.x + Math.cos(radians) * radius;
+                const y = firework.y + Math.sin(radians) * radius;
+
+                ctx.beginPath();
+                ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (firework.step > 14) {
+                fireworks.splice(i, 1);
+            }
+        }
+    }
+
+    function animate() {
+        if (!running) {
+            return;
+        }
+
+        ctx.clearRect(0, 0, W, H);
+
+        ctx.fillStyle = "#0b1026";
+        ctx.fillRect(0, 0, W, H);
+
+        drawTitle();
+        drawTree();
+        drawGifts();
+        drawSnow();
+        drawFireworks();
+
+        requestAnimationFrame(animate);
+    }
+
+    function startWorkday() {
+        if (!running) {
+            return;
+        }
+
+        running = false;
+
+        startButton.style.display = "none";
+        middleScreen.style.display = "flex";
+
+        setTimeout(() => {
+            middleScreen.style.display = "none";
+            finalScreen.style.display = "flex";
+
+            setTimeout(() => {
+                window.close();
+
+                setTimeout(() => {
+                    history.back();
+                }, 300);
+            }, 4000);
+        }, 3000);
+    }
+
+    function tryFullscreen() {
+        const element = document.documentElement;
+
+        if (element.requestFullscreen) {
+            element.requestFullscreen().catch(() => {});
+        }
+    }
+
+    startButton.addEventListener("click", () => {
+        tryFullscreen();
+        startWorkday();
+    });
+
+    window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", () => {
+        setTimeout(resize, 200);
+    });
+
+    resize();
+    animate();
+</script>
+
+</body>
+</html>
